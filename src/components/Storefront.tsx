@@ -31,7 +31,7 @@ export default function Storefront() {
   useEffect(() => {
     // Smooth scroll / animations (loaded client-side)
     let ctx: { revert?: () => void } | undefined;
-    let lenis: { raf: (t: number) => void; destroy?: () => void } | undefined;
+    let lenis: { raf: (t: number) => void; destroy?: () => void; on?: (event: string, cb: () => void) => void; scrollTo: (target: Element, opts?: { offset?: number }) => void } | undefined;
     let rafId = 0;
     (async () => {
       const gsapMod = await import("gsap");
@@ -39,12 +39,12 @@ export default function Storefront() {
       const LenisMod = await import("lenis");
       const gsap = gsapMod.gsap || gsapMod.default;
       const ScrollTrigger = stMod.ScrollTrigger || stMod.default;
-      const Lenis = (LenisMod as any).default || LenisMod;
+      const Lenis = (LenisMod as unknown as { default?: new (opts: object) => NonNullable<typeof lenis> }).default || (LenisMod as unknown as new (opts: object) => NonNullable<typeof lenis>);
       gsap.registerPlugin(ScrollTrigger);
       lenis = new Lenis({ duration: 1.05, smoothWheel: true });
-      const raf = (time: number) => { (lenis as any).raf(time); rafId = requestAnimationFrame(raf); };
+      const raf = (time: number) => { lenis?.raf(time); rafId = requestAnimationFrame(raf); };
       rafId = requestAnimationFrame(raf);
-      (lenis as any).on?.("scroll", ScrollTrigger.update);
+      lenis?.on?.("scroll", ScrollTrigger.update);
 
       ctx = gsap.context(() => {
         gsap.from(".hero-anim", { y: 34, opacity: 0, duration: 1, stagger: 0.12, ease: "power3.out", delay: 0.15 });
@@ -67,11 +67,11 @@ export default function Storefront() {
           const id = a.getAttribute("href");
           if (!id || id === "#") return;
           const el = document.querySelector(id);
-          if (el) { e.preventDefault(); (lenis as any).scrollTo(el, { offset: -90 }); }
+          if (el) { e.preventDefault(); lenis?.scrollTo(el, { offset: -90 }); }
         });
       });
     })().catch(() => {/* animations are progressive enhancement */});
-    return () => { cancelAnimationFrame(rafId); ctx?.revert?.(); (lenis as any)?.destroy?.(); };
+    return () => { cancelAnimationFrame(rafId); ctx?.revert?.(); lenis?.destroy?.(); };
   }, []);
 
   const items = useMemo(() => filter === "all" ? PRODUCTS : PRODUCTS.filter((p) => p.category === filter), [filter]);
@@ -117,8 +117,8 @@ export default function Storefront() {
       setResult(data);
       setCart({});
       localStorage.removeItem("nlc_cart");
-    } catch (e: any) {
-      setErr(e.message || "Something went wrong. Please try again.");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -293,7 +293,7 @@ export default function Storefront() {
             <div className="cart-empty"><div className="big">&#9749;</div><p>Your cart is empty.<br />Pick something delicious.</p><a className="btn btn-ghost btn-sm" href="#menu" onClick={() => setCartOpen(false)}>Browse the menu</a></div>
           ) : cartLines.map(({ product: p, q }) => (
             <div className="cart-item" key={p.id}>
-              <img src={p.image} alt={p.name} />
+              <Image src={p.image} alt={p.name} width={72} height={72} />
               <div>
                 <h4>{p.name}</h4>
                 <div className="meta">{money(p.price)}</div>

@@ -88,7 +88,8 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ ok: true, mode: "demo", orderId, total, message: "Order recorded in demo mode." });
-  } catch (e: any) {
-    return NextResponse.json({ ok: false, error: e?.message || "Server error" }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Server error";
+    return NextResponse.json({ ok: false, error: message }, { status: 500 });
   }
 }

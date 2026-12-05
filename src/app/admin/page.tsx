@@ -17,8 +17,8 @@ export default function AdminPage() {
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.error || "Failed to load");
       setOrders(data.orders || []);
-    } catch (e: any) {
-      setErr(e.message || "Error");
+    } catch (e: unknown) {
+      setErr(e instanceof Error ? e.message : "Error");
       setOrders([]);
     } finally { setLoading(false); }
   }
