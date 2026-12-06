@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
-import { PRODUCT_MAP } from "@/lib/menu";
+import { PRODUCT_MAP } from "@/lib/products";
 import { createOrder, type OrderItem } from "@/lib/orders";
-
-const TAX_RATE = 0.08;
+import { siteConfig } from "@/lib/site";
 
 export async function POST(req: Request) {
   try {
@@ -12,6 +11,7 @@ export async function POST(req: Request) {
     const customer = body?.customer || {};
     const name = String(customer.name || "").trim();
     const phone = String(customer.phone || "").trim();
+    const email = customer.email ? String(customer.email).trim() : undefined;
     const pickup = String(customer.pickup_time || "ASAP").trim();
     const payment = String(customer.payment || "Pay at pickup").trim();
     const notes = String(customer.notes || "").trim();
@@ -29,23 +29,22 @@ export async function POST(req: Request) {
     if (items.length === 0) return NextResponse.json({ ok: false, error: "No valid items." }, { status: 400 });
 
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
-    const tax = +(subtotal * TAX_RATE).toFixed(2);
+    const tax = +(subtotal * siteConfig.taxRate).toFixed(2);
     const total = +(subtotal + tax).toFixed(2);
     const orderId = `NL-${Date.now().toString().slice(-8)}`;
 
     const stripeKey = process.env.STRIPE_SECRET_KEY;
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
     const wantsStripe = payment.toLowerCase().includes("online") || payment.toLowerCase().includes("stripe");
 
-    // Real Stripe checkout when configured and requested
     if (stripeKey && wantsStripe) {
       const stripe = new Stripe(stripeKey);
       const session = await stripe.checkout.sessions.create({
         mode: "payment",
         success_url: `${siteUrl}/order/success?session_id={CHECKOUT_SESSION_ID}&order=${orderId}`,
-        cancel_url: `${siteUrl}/?canceled=1#menu`,
-        customer_email: undefined,
-        metadata: { orderId, name, phone, pickup, notes },
+        cancel_url: `${siteUrl}/menu?canceled=1`,
+        customer_email: email || undefined,
+        metadata: { orderId, name, phone, email: email || "", pickup, notes: notes.slice(0, 400) },
         line_items: [
           ...items.map((i) => ({
             quantity: i.qty,
@@ -55,41 +54,24 @@ export async function POST(req: Request) {
               unit_amount: Math.round(i.price * 100),
             },
           })),
-          {
-            quantity: 1,
-            price_data: {
-              currency: "usd",
-              product_data: { name: "Sales tax (8%)" },
-              unit_amount: Math.round(tax * 100),
-            },
-          },
+          { quantity: 1, price_data: { currency: "usd", product_data: { name: `Sales tax (${Math.round(siteConfig.taxRate * 100)}%)` }, unit_amount: Math.round(tax * 100) } },
         ],
       });
-
       await createOrder({
-        id: orderId,
-        created_at: new Date().toISOString(),
-        status: "pending",
-        name, phone, pickup_time: pickup, payment: "Stripe (online)", notes,
-        items, subtotal, tax, total,
-        stripe_session_id: session.id,
+        id: orderId, created_at: new Date().toISOString(), status: "pending",
+        name, phone, email, pickup_time: pickup, payment: "Stripe (online)", notes,
+        items, subtotal, tax, total, stripe_session_id: session.id,
       });
-
       return NextResponse.json({ ok: true, mode: "stripe", url: session.url, orderId, total });
     }
 
-    // Demo/local mode (no real charge) - still records the order
     await createOrder({
-      id: orderId,
-      created_at: new Date().toISOString(),
-      status: "demo",
-      name, phone, pickup_time: pickup, payment: "Pay at pickup (demo)", notes,
+      id: orderId, created_at: new Date().toISOString(), status: "demo",
+      name, phone, email, pickup_time: pickup, payment: "Pay at pickup (demo)", notes,
       items, subtotal, tax, total,
     });
-
     return NextResponse.json({ ok: true, mode: "demo", orderId, total, message: "Order recorded in demo mode." });
   } catch (e: unknown) {
-    const message = e instanceof Error ? e.message : "Server error";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return NextResponse.json({ ok: false, error: e instanceof Error ? e.message : "Server error" }, { status: 500 });
   }
 }
