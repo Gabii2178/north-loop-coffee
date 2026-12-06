@@ -3,27 +3,25 @@ import Stripe from "stripe";
 import { PRODUCT_MAP } from "@/lib/products";
 import { createOrder, type OrderItem } from "@/lib/orders";
 import { siteConfig } from "@/lib/site";
+import { clientIp, rateLimit, validateCustomer } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
+    if (!rateLimit(`checkout:${clientIp(req)}`, 30, 60_000)) {
+      return NextResponse.json({ ok: false, error: "Too many requests. Please wait a moment." }, { status: 429 });
+    }
     const body = await req.json();
     const itemsIn = Array.isArray(body?.items) ? body.items : [];
-    const customer = body?.customer || {};
-    const name = String(customer.name || "").trim();
-    const phone = String(customer.phone || "").trim();
-    const email = customer.email ? String(customer.email).trim() : undefined;
-    const pickup = String(customer.pickup_time || "ASAP").trim();
-    const payment = String(customer.payment || "Pay at pickup").trim();
-    const notes = String(customer.notes || "").trim();
-
-    if (!name || !phone) return NextResponse.json({ ok: false, error: "Name and phone are required." }, { status: 400 });
+    const customer = (body?.customer && typeof body.customer === "object") ? body.customer : {};
+    const { name, phone, email, pickupTime: pickup, payment, notes, errors } = validateCustomer(customer);
+    if (errors.length) return NextResponse.json({ ok: false, error: errors.join(" ") }, { status: 400 });
     if (itemsIn.length === 0) return NextResponse.json({ ok: false, error: "Cart is empty." }, { status: 400 });
 
     const items: OrderItem[] = [];
     for (const it of itemsIn) {
-      const p = PRODUCT_MAP[String(it.id)];
-      const qty = Math.max(1, Math.min(20, Number(it.qty || 1)));
-      if (!p) continue;
+      const p = PRODUCT_MAP[String((it as { id?: unknown }).id)];
+      const qty = Math.max(1, Math.min(20, Number((it as { qty?: unknown }).qty || 1)));
+      if (!p || !p.available) continue;
       items.push({ id: p.id, name: p.name, price: p.price, qty, image: p.image });
     }
     if (items.length === 0) return NextResponse.json({ ok: false, error: "No valid items." }, { status: 400 });
@@ -31,13 +29,15 @@ export async function POST(req: Request) {
     const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0);
     const tax = +(subtotal * siteConfig.taxRate).toFixed(2);
     const total = +(subtotal + tax).toFixed(2);
-    const orderId = `NL-${Date.now().toString().slice(-8)}`;
+    const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const orderId = `NL-${Date.now().toString().slice(-6)}${rand}`;
 
     const stripeKey = process.env.STRIPE_SECRET_KEY;
+    const hasRealStripe = stripeKey && stripeKey.startsWith("sk_") && !stripeKey.includes("...");
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || siteConfig.url;
     const wantsStripe = payment.toLowerCase().includes("online") || payment.toLowerCase().includes("stripe");
 
-    if (stripeKey && wantsStripe) {
+    if (hasRealStripe && wantsStripe) {
       const stripe = new Stripe(stripeKey);
       const session = await stripe.checkout.sessions.create({
         mode: "payment",

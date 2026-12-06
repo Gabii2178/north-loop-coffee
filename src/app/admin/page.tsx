@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { money } from "@/lib/products";
 import type { OrderRecord, OrderStatus } from "@/lib/orders";
 
@@ -10,6 +10,17 @@ export default function AdminPage() {
   const [err, setErr] = useState("");
   const [loading, setLoading] = useState(false);
   const [savedKey, setSavedKey] = useState("");
+
+  // Entry is hidden: reach this page via /admin?key=YOUR_ADMIN_KEY (bookmark it privately).
+  // Middleware verifies the key and sets an httpOnly cookie, so reloads keep access briefly.
+  useEffect(() => {
+    const fromUrl = new URLSearchParams(window.location.search).get("key") || "";
+    let stored = "";
+    try { stored = localStorage.getItem("nlc_admin_key") || ""; } catch {}
+    const k = fromUrl || stored;
+    if (k) { setKey(k); void load(k); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function load(k = key) {
     setLoading(true); setErr("");

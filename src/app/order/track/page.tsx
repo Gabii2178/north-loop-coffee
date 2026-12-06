@@ -31,7 +31,7 @@ export default function TrackPage() {
           <h1 style={{ fontSize: 48 }}>Where&rsquo;s my order?</h1>
           <p className="muted">Enter the order number from your confirmation (starts with NL-).</p>
           <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
-            <input value={id} onChange={e => setId(e.target.value)} placeholder="NL-12345678" style={{ padding: "14px 16px", borderRadius: 12, border: "1px solid #dacec1", flex: "1 1 260px", font: "inherit" }} />
+            <input value={id} onChange={e => setId(e.target.value)} placeholder="NL-482910AB" style={{ padding: "14px 16px", borderRadius: 12, border: "1px solid #dacec1", flex: "1 1 260px", font: "inherit" }} />
             <button type="button" className="btn btn-primary" onClick={track} disabled={loading}>{loading ? "Checking..." : "Track order"}</button>
           </div>
           {err && <p style={{ color: "#b24a3c", marginTop: 14 }}>{err}</p>}

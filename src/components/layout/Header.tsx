@@ -27,7 +27,6 @@ export default function Header() {
         <Link className="brand" href="/"><span className="brand-mark" />{siteConfig.name}</Link>
         <div className="nav-links">
           {links.map(l => <Link key={l.href} className="link-hide" href={l.href}>{l.label}</Link>)}
-          <Link className="link-hide" href="/admin">Admin</Link>
           <button className="cart-btn" onClick={() => setOpen(true)} aria-label="Open cart">
             <span className="label-txt">Cart</span>
             <span className="cart-count">{count}</span>

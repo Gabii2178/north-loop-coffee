@@ -1,7 +1,7 @@
 -- North Loop Coffee — Supabase schema
--- Run this in Supabase → SQL Editor (once) to create the tables.
+-- Already applied to project `north-loop-coffee` via MCP migration `create_orders_table`.
+-- Keep this file in sync for future customers / fresh projects.
 
--- Orders (customer pickup orders)
 create table if not exists public.orders (
   id text primary key,
   created_at timestamptz not null default now(),
@@ -19,16 +19,20 @@ create table if not exists public.orders (
   email text
 );
 
--- Helpful indexes
 create index if not exists idx_orders_created_at on public.orders (created_at desc);
 create index if not exists idx_orders_status on public.orders (status);
 create index if not exists idx_orders_stripe on public.orders (stripe_session_id);
 
--- Row Level Security: enable and allow server (service_role) access.
--- The app uses SUPABASE_SERVICE_ROLE_KEY server-side, which bypasses RLS.
--- Keep anon access disabled by default for privacy.
+-- Row Level Security on. Server uses SUPABASE_SERVICE_ROLE_KEY (bypasses RLS) for reads.
 alter table public.orders enable row level security;
 
--- (Optional) allow anon to insert only — uncomment if you want direct client inserts:
--- create policy "anon insert orders" on public.orders for insert to anon with check (true);
--- create policy "anon select own" on public.orders for select to anon using (true);
+-- Interim policy (applied): allow INSERT orders only (to public, covering the
+-- publishable/anon key), so checkout works before the service-role key is added.
+-- No SELECT/UPDATE policy, so customer data is never publicly readable.
+-- NOTE: app inserts use return=minimal (no RETURNING) — requesting the row back
+-- would require a SELECT policy and fail under insert-only RLS.
+create policy "public insert orders" on public.orders for insert to public with check (true);
+
+-- After adding SUPABASE_SERVICE_ROLE_KEY to your env, you may DROP the policy above
+-- for a tighter posture (service-role inserts bypass RLS anyway):
+-- drop policy if exists "public insert orders" on public.orders;

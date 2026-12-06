@@ -19,7 +19,6 @@ export default function Footer() {
           <Link href="/visit">Visit</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/order/track">Track Order</Link>
-          <Link href="/admin">Admin</Link>
         </div>
         <div>
           <div>{siteConfig.addressLine1}<br />{siteConfig.addressLine2}</div>

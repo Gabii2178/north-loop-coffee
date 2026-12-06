@@ -26,7 +26,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hero-media hero-anim-img">
-            <Image src="https://images.pexels.com/photos/2159074/pexels-photo-2159074.jpeg?auto=compress&cs=tinysrgb&w=1200" alt="Warm coffee shop interior" fill priority sizes="(max-width: 980px) 100vw, 50vw" />
+            <Image src={siteConfig.heroImage} alt="Barista pouring latte art — North Loop signature" fill priority sizes="(max-width: 980px) 100vw, 50vw" />
             <div className="float-note">Pickup in ~{siteConfig.pickupMinutes} min</div>
             <div className="hero-badge"><strong>Open daily</strong>{siteConfig.hoursWeekdays.split(": ").slice(1).join(": ")}</div>
           </div>
