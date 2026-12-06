@@ -91,3 +91,14 @@ Only call it when images are actually needed.
 - `src/lib/cart.tsx` — cart state (context + localStorage)
 - `src/lib/orders.ts` — Supabase-or-local order storage
 - `src/app/api/checkout/route.ts` — Stripe-or-demo checkout
+
+## Documentation
+
+Full documentation: **[docs/DOCUMENTATION.md](docs/DOCUMENTATION.md)**
+(features, env vars, Supabase/admin usage, security, deployment,
+customization — and enabling Stripe later). Image verification:
+[docs/IMAGE_AUDIT.md](docs/IMAGE_AUDIT.md).
+
+**Status:** online payments intentionally **off** (demo pay-at-pickup mode);
+Supabase is live in production with checkout saves + admin/tracking reads.
+Live site: https://north-loop-coffee.vercel.app
