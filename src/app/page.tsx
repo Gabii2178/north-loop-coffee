@@ -26,7 +26,7 @@ export default function HomePage() {
             </div>
           </div>
           <div className="hero-media hero-anim-img">
-            <Image src={siteConfig.heroImage} alt="Barista pouring latte art — North Loop signature" fill priority sizes="(max-width: 980px) 100vw, 50vw" />
+            <Image src={siteConfig.heroImage} alt="A happy couple laughing together over coffee at North Loop Coffee" fill priority sizes="(max-width: 980px) 100vw, 50vw" />
             <div className="float-note">Pickup in ~{siteConfig.pickupMinutes} min</div>
             <div className="hero-badge"><strong>Open daily</strong>{siteConfig.hoursWeekdays.split(": ").slice(1).join(": ")}</div>
           </div>
@@ -63,7 +63,7 @@ export default function HomePage() {
       <section className="story" id="story">
         <div className="wrap story-grid">
           <div className="story-media reveal-img">
-            <Image src="https://images.pexels.com/photos/5865195/pexels-photo-5865195.jpeg?auto=compress&cs=tinysrgb&w=1000" alt="Barista preparing coffee" fill sizes="(max-width: 980px) 100vw, 45vw" />
+            <Image src="/images/story-coffee-shop.jpg" alt="Smiling barista serving a fresh cup of coffee at the North Loop Coffee counter" fill sizes="(max-width: 980px) 100vw, 45vw" />
           </div>
           <div className="story-copy">
             <div className="label reveal">Our story</div>

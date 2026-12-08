@@ -15,7 +15,7 @@ export const siteConfig = {
   hoursNote: process.env.NEXT_PUBLIC_HOURS_NOTE || "Kitchen closes 30 minutes before close.",
   instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://instagram.com/northloopcoffee",
   facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://facebook.com/northloopcoffee",
-  heroImage: process.env.NEXT_PUBLIC_HERO_IMAGE || "https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&w=1200",
+  heroImage: process.env.NEXT_PUBLIC_HERO_IMAGE || "/images/hero-couple-coffee.jpg",
   taxRate: Number(process.env.NEXT_PUBLIC_TAX_RATE || 0.08),
   pickupMinutes: Number(process.env.NEXT_PUBLIC_PICKUP_MINUTES || 12),
   currency: "USD",
