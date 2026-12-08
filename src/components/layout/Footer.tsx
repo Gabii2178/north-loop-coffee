@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import CoffeeLogo from "@/components/layout/CoffeeLogo";
 
 export default function Footer() {
   return (
     <footer>
       <div className="wrap footer-inner">
         <div className="footer-col">
-          <div className="footer-brand">{siteConfig.name}</div>
+          <div className="footer-brand"><CoffeeLogo className="footer-logo" />{siteConfig.name}</div>
           <p>{siteConfig.description}</p>
           <p style={{ marginTop: 8 }}>
             <a href={`mailto:${siteConfig.email}`}>{siteConfig.email}</a><br />

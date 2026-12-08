@@ -14,6 +14,7 @@ const display = Fraunces({ subsets: ["latin"], variable: "--font-display" });
 export const metadata: Metadata = {
   title: `${siteConfig.name} — Order Online | ${siteConfig.city}`,
   description: siteConfig.description,
+  icons: { icon: "/favicon.svg" },
   openGraph: {
     title: siteConfig.name,
     description: siteConfig.description,
